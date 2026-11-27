@@ -138,7 +138,9 @@ public class SgShurikenEntity extends AbstractArrow {
                     ? serverLevel.damageSources().playerAttack(shooter)
                     : serverLevel.damageSources().magic();
 
-            float damage = this.baseDamage;
+            // getBaseDamage() e' il valore che Apothic Attributes scala con Arrow Damage
+            // quando il proiettile entra nel mondo; this.baseDamage resta quello "da lancio".
+            float damage = (float) this.getBaseDamage();
             ItemStack weapon = this.getWeaponItem();
             if (weapon != null) {
                 damage = EnchantmentHelper.modifyDamage(serverLevel, weapon, livingTarget, source, damage);

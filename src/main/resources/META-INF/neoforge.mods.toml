@@ -7,3 +7,11 @@ version="1.0.0"
 displayName="Silent Gear Shuriken Addon"
 authors="Lelanto, Unfamily"
 description="Adds Shurikens for Silent Gear!"
+
+# Apotheosis e' opzionale: ordering AFTER garantisce che i suoi registri/data map siano pronti
+[[dependencies.sg_addon_shuriken]]
+modId="apotheosis"
+type="optional"
+versionRange="[8.0.0,)"
+ordering="AFTER"
+side="BOTH"
