@@ -1,10 +1,7 @@
 package net.lelanto.sgaddon.shuriken;
 
 import net.lelanto.sgaddon.shuriken.config.SgShurikenConfig;
-import net.lelanto.sgaddon.shuriken.init.SgAddonRecipes;
-import net.lelanto.sgaddon.shuriken.init.SgShurikenEntityTypes;
-import net.lelanto.sgaddon.shuriken.init.SgShurikenGearTypes;
-import net.lelanto.sgaddon.shuriken.init.SgShurikenItems;
+import net.lelanto.sgaddon.shuriken.init.*;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;

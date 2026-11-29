@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.silentchaos512.gear.gear.part.PartInstance;
 import net.silentchaos512.gear.item.CompoundPartItem;
 
-@EventBusSubscriber(modid = SgShurikenAddonMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = SgShurikenAddonMod.MOD_ID, value = Dist.CLIENT)
 public class ClientModEvents {
 
     @SubscribeEvent

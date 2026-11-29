@@ -3,6 +3,7 @@ package net.lelanto.sgaddon.shuriken.init;
 import net.lelanto.sgaddon.shuriken.SgShurikenAddonMod;
 import net.lelanto.sgaddon.shuriken.item.SgShurikenBladeItem;
 import net.lelanto.sgaddon.shuriken.item.SgShurikenItem;
+import net.minecraft.core.component.DataComponents;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.silentchaos512.gear.item.blueprint.BlueprintType;
@@ -14,7 +15,10 @@ public final class SgShurikenItems {
             DeferredRegister.createItems(SgShurikenAddonMod.MOD_ID);
 
     public static final DeferredItem<SgShurikenItem> SHURIKEN =
-            ITEMS.registerItem("shuriken", SgShurikenItem::new);
+            ITEMS.registerItem("shuriken",props -> new SgShurikenItem(
+                    props.stacksTo(1).component(DataComponents.MAX_DAMAGE, 1)
+                    )
+            );
 
     public static final DeferredItem<GearBlueprintItem> SHURIKEN_BLUEPRINT = ITEMS.registerItem(
             "shuriken_blueprint",

@@ -2,9 +2,9 @@ package net.lelanto.sgaddon.shuriken.init;
 
 import net.lelanto.sgaddon.shuriken.SgShurikenAddonMod;
 import net.lelanto.sgaddon.shuriken.entity.SgShurikenEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 

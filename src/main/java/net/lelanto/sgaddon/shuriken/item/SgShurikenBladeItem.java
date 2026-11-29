@@ -26,7 +26,13 @@ public class SgShurikenBladeItem extends MainPartItem {
             return false;
         }
 
-        return materials.stream().noneMatch(m -> m.getId().equals(Const.Materials.EXAMPLE.getId()));
+        boolean hasExample = materials.stream()
+                .anyMatch(m -> m.getId().equals(Const.Materials.EXAMPLE.getId()));
+        if (hasExample) {
+            return false;
+        }
+
+        return true;
     }
 
     public static boolean isCraftedBlade(ItemStack stack) {
@@ -38,6 +44,7 @@ public class SgShurikenBladeItem extends MainPartItem {
         if (materials.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        return super.create(materials);
+        ItemStack created = super.create(materials);
+        return created;
     }
 }
