@@ -23,10 +23,6 @@ public final class ShurikenCraftingEvents {
 
         if (result.getItem() instanceof SgShurikenBladeItem){
             GearData.recalculateGearData(result, event.getEntity());
-            if(SgShurikenBladeItem.hasValidMaterial(result)) {
-                LOGGER.debug("Blocked invalid shuriken_blade craft for {}", event.getEntity().getName().getString());
-                result.setCount(0);
-            }
         }
     }
 }

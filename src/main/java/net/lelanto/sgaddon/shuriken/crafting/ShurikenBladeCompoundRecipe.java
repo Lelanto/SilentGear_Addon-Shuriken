@@ -2,6 +2,7 @@ package net.lelanto.sgaddon.shuriken.crafting;
 
 import net.lelanto.sgaddon.shuriken.init.SgAddonRecipes;
 import net.lelanto.sgaddon.shuriken.item.SgShurikenBladeItem;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -38,7 +39,33 @@ public class ShurikenBladeCompoundRecipe extends ShapelessCompoundPartRecipe {
             return false;
         }
 
-        boolean hasRealMaterial = false;
+        List<MaterialInstance> materials = collectMaterials(inv);
+        if (materials.isEmpty()) {
+            return false;
+        }
+
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (!stack.isEmpty() && SgShurikenBladeItem.isCraftedBlade(stack)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public ItemStack assemble(CraftingInput inv) {
+        List<MaterialInstance> materials = collectMaterials(inv);
+        if (materials.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        return super.assemble(inv);
+    }
+
+    @Override
+    public NonNullList<ItemStack> getRemainingItems(CraftingInput inv) {
+        NonNullList<ItemStack> remaining = NonNullList.withSize(inv.size(), ItemStack.EMPTY);
 
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = inv.getItem(i);
@@ -46,28 +73,35 @@ public class ShurikenBladeCompoundRecipe extends ShapelessCompoundPartRecipe {
                 continue;
             }
 
-            if (SgShurikenBladeItem.isCraftedBlade(stack)) {
-                return false;
-            }
-
-            if (MaterialInstance.from(stack) != null) {
-                hasRealMaterial = true;
+            // Se l'item ha un crafting remainder (es. blueprint/template), lo preserva;
+            // i materiali (come il lingotto) non hanno remainder e vengono consumati.
+            var remainderTemplate = stack.getCraftingRemainder();
+            if (remainderTemplate != null) {
+                ItemStack remainder = remainderTemplate.create();
+                if (!remainder.isEmpty()) {
+                    remaining.set(i, remainder);
+                }
             }
         }
 
-        return hasRealMaterial && !collectMaterials(inv).isEmpty();
+        return remaining;
     }
 
     private static List<MaterialInstance> collectMaterials(CraftingInput inv) {
-        var materials = new ArrayList<MaterialInstance>();
+        List<MaterialInstance> materials = new ArrayList<>();
 
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty()) {
-                MaterialInstance material = MaterialInstance.from(stack.copy().split(1));
-                if (material != null) {
-                    materials.add(material);
-                }
+            if (stack.isEmpty() || SgShurikenBladeItem.isCraftedBlade(stack)) {
+                continue;
+            }
+
+            ItemStack single = stack.copy();
+            single.setCount(1);
+
+            MaterialInstance material = MaterialInstance.from(single);
+            if (material != null) {
+                materials.add(material);
             }
         }
 
