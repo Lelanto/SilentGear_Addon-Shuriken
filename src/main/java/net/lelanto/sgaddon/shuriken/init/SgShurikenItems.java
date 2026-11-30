@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.silentchaos512.gear.item.blueprint.BlueprintType;
 import net.silentchaos512.gear.item.blueprint.GearBlueprintItem;
+import net.minecraft.core.component.DataComponents;
 
 public final class SgShurikenItems {
 
@@ -14,7 +15,7 @@ public final class SgShurikenItems {
             DeferredRegister.createItems(SgShurikenAddonMod.MOD_ID);
 
     public static final DeferredItem<SgShurikenItem> SHURIKEN =
-            ITEMS.registerItem("shuriken", SgShurikenItem::new, props -> props.stacksTo(1).enchantable(1));
+            ITEMS.registerItem("shuriken", SgShurikenItem::new, props -> props.stacksTo(1).enchantable(1).component(DataComponents.MAX_DAMAGE,1));
 
     public static final DeferredItem<GearBlueprintItem> SHURIKEN_BLUEPRINT = ITEMS.registerItem(
             "shuriken_blueprint",

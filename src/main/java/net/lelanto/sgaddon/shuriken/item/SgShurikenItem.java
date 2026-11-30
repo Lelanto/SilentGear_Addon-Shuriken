@@ -4,6 +4,7 @@ import net.lelanto.sgaddon.shuriken.entity.SgShurikenEntity;
 import net.lelanto.sgaddon.shuriken.init.SgShurikenEntityTypes;
 import net.lelanto.sgaddon.shuriken.init.SgShurikenGearTypes;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -22,9 +24,12 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.silentchaos512.gear.api.item.GearItem;
 import net.silentchaos512.gear.api.item.GearType;
+import net.silentchaos512.gear.setup.gear.GearProperties;
+import net.silentchaos512.gear.util.GearData;
 import net.silentchaos512.gear.util.GearHelper;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.Nonnull;
 import java.util.function.Consumer;
 
 public class SgShurikenItem extends Item implements GearItem {
@@ -91,8 +96,12 @@ public class SgShurikenItem extends Item implements GearItem {
                     0.4f / (level.getRandom().nextFloat() * 0.4f + 0.8f)
             );
 
-            if (!hasInfinity(stack, level) && !player.hasInfiniteMaterials()) {
+            if (!player.hasInfiniteMaterials()) {
+                syncMaxDamageComponent(stack);
+
                 GearHelper.damageItem(stack, 1, player, slot -> {});
+
+                stack.hurtAndBreak(1, serverLevel, player, item -> {});
             }
         }
 
@@ -142,5 +151,60 @@ public class SgShurikenItem extends Item implements GearItem {
     @Override
     public GearType getGearType() {
         return SgShurikenGearTypes.SHURIKEN.get();
+    }
+
+    @Override
+    public void setDamage(@Nonnull ItemStack stack, int damage) {
+        GearHelper.setDamage(stack, damage, super::setDamage);
+    }
+
+    @Override
+    public int getMaxDamage(@Nonnull ItemStack stack) {
+        return GearData.getProperties(stack).getNumberInt(GearProperties.DURABILITY);
+    }
+
+
+    @Override
+    public boolean isBarVisible(@Nonnull ItemStack stack) {
+        return GearHelper.isGear(stack) && stack.isDamaged();
+    }
+
+    @Override
+    public int getBarWidth(@Nonnull ItemStack stack) {
+        return GearHelper.getBarWidth(stack);
+    }
+
+    @Override
+    public int getBarColor(@Nonnull ItemStack stack) {
+        return GearHelper.getBarColor(stack);
+    }
+    @Override
+    public boolean isDamageable(@Nonnull ItemStack stack) {
+        return GearHelper.isGear(stack) && getMaxDamage(stack) > 0;
+    }
+    private static void syncMaxDamageComponent(ItemStack stack) {
+        int calculatedMax = GearData.getProperties(stack).getNumberInt(GearProperties.DURABILITY);
+        int targetMax = Math.max(1, calculatedMax);
+        Integer currentComp = stack.get(DataComponents.MAX_DAMAGE);
+        if (currentComp == null || currentComp != targetMax) {
+            stack.set(DataComponents.MAX_DAMAGE, targetMax);
+        }
+    }
+    @Override
+    public boolean supportsEnchantment(@Nonnull ItemStack stack, @Nonnull Holder<Enchantment> enchantment) {
+        if (enchantment.is(Enchantments.INFINITY)) {
+            return false;
+        }
+        return super.supportsEnchantment(stack, enchantment)
+                || enchantment.value().isSupportedItem(Items.BOW.getDefaultInstance());
+    }
+
+    @Override
+    public boolean isPrimaryItemFor(@Nonnull ItemStack stack, @Nonnull Holder<Enchantment> enchantment) {
+        if (enchantment.is(Enchantments.INFINITY)) {
+            return false;
+        }
+        return super.isPrimaryItemFor(stack, enchantment)
+                || enchantment.value().isPrimaryItem(Items.BOW.getDefaultInstance());
     }
 }
